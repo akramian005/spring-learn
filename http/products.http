@@ -18,6 +18,9 @@ GET {{api}}/products?categoryId=3&sort=price
 ### Сортировка по полю, которого нет
 GET {{api}}/products?sort=foo
 
+### То же вместе с фильтром по категории (запрос через @Query) -> тоже 400
+GET {{api}}/products?categoryId=3&sort=foo
+
 ### Товар по id
 GET {{api}}/products/1
 

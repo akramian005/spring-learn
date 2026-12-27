@@ -3,6 +3,7 @@ package com.learn.catalog.category;
 import com.learn.catalog.category.dto.CategoryRequest;
 import com.learn.catalog.category.dto.CategoryResponse;
 import com.learn.catalog.common.web.PageResponse;
+import com.learn.catalog.common.web.SortValidator;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -20,10 +21,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/categories")
 public class CategoryController {
+
+    private static final List<String> SORTABLE_FIELDS =
+            List.of("id", "name", "createdAt", "updatedAt");
 
     private final CategoryService categoryService;
 
@@ -33,6 +38,7 @@ public class CategoryController {
 
     @GetMapping
     public PageResponse<CategoryResponse> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        SortValidator.validate(pageable.getSort(), SORTABLE_FIELDS);
         return categoryService.getAll(pageable);
     }
 

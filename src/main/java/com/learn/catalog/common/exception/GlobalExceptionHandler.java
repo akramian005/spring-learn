@@ -45,11 +45,17 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, message, request);
     }
 
+    // Страховка: обычно неизвестное поле сортировки отсекает SortValidator в контроллере
     @ExceptionHandler(PropertyReferenceException.class)
     public ResponseEntity<ApiError> handleUnknownProperty(PropertyReferenceException ex,
                                                           HttpServletRequest request) {
         String message = "Unknown sort property '%s'".formatted(ex.getPropertyName());
         return build(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ApiError> handleBadRequest(BadRequestException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
     @ExceptionHandler(NotFoundException.class)

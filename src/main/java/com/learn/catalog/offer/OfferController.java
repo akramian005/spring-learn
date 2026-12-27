@@ -1,6 +1,7 @@
 package com.learn.catalog.offer;
 
 import com.learn.catalog.common.web.PageResponse;
+import com.learn.catalog.common.web.SortValidator;
 import com.learn.catalog.offer.dto.CreateOfferRequest;
 import com.learn.catalog.offer.dto.OfferResponse;
 import com.learn.catalog.offer.dto.UpdateOfferRequest;
@@ -21,10 +22,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/products/{productId}/offers")
 public class OfferController {
+
+    private static final List<String> SORTABLE_FIELDS =
+            List.of("id", "seller", "price", "quantity", "createdAt", "updatedAt");
 
     private final OfferService offerService;
 
@@ -35,6 +40,7 @@ public class OfferController {
     @GetMapping
     public PageResponse<OfferResponse> getAll(@PathVariable Long productId,
                                               @PageableDefault(size = 20, sort = {"price", "id"}) Pageable pageable) {
+        SortValidator.validate(pageable.getSort(), SORTABLE_FIELDS);
         return offerService.getAll(productId, pageable);
     }
 
