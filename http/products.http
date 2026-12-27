@@ -41,3 +41,9 @@ Content-Type: application/json
   "name": "Призрак",
   "price": 1.00
 }
+
+### Удалить товар
+DELETE http://localhost:8080/products/2
+
+### Удалить несуществующий товар
+DELETE http://localhost:8080/products/999
