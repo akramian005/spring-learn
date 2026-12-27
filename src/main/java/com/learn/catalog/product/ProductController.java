@@ -35,8 +35,13 @@ public class ProductController {
     }
 
     @PutMapping("/products/{id}")
-    public Product update(@PathVariable Long id, @RequestBody Product product) {
-        product.setId(id);
+    public Product update(@PathVariable Long id, @RequestBody Product request) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product " + id + " not found"));
+        product.setSku(request.getSku());
+        product.setName(request.getName());
+        product.setDescription(request.getDescription());
+        product.setPrice(request.getPrice());
         return productRepository.save(product);
     }
 }
