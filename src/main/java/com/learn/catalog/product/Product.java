@@ -18,6 +18,11 @@ public class Product {
     private String description;
     private BigDecimal price;
 
+    // Нужен Hibernate: он создаёт пустой объект и потом заполняет поля из таблицы.
+    // protected — чтобы в нашем коде никто не создавал «пустой» товар случайно.
+    protected Product() {
+    }
+
     public Product(Long id, String sku, String name, String description, BigDecimal price) {
         this.id = id;
         this.sku = sku;
