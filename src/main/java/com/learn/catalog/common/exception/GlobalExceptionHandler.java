@@ -3,6 +3,7 @@ package com.learn.catalog.common.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -39,6 +40,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
                                                        HttpServletRequest request) {
         String message = "Parameter '%s' has invalid value '%s'".formatted(ex.getName(), ex.getValue());
+        return build(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ApiError> handleUnknownProperty(PropertyReferenceException ex,
+                                                          HttpServletRequest request) {
+        String message = "Unknown sort property '%s'".formatted(ex.getPropertyName());
         return build(HttpStatus.BAD_REQUEST, message, request);
     }
 
