@@ -2,9 +2,7 @@ package com.learn.catalog.product;
 
 import com.learn.catalog.product.dto.ProductRequest;
 import com.learn.catalog.product.dto.ProductResponse;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -49,6 +47,6 @@ public class ProductService {
 
     private Product findProductOrThrow(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product " + id + " not found"));
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 }

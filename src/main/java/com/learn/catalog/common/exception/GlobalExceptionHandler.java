@@ -1,5 +1,6 @@
 package com.learn.catalog.common.exception;
 
+import com.learn.catalog.product.ProductNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,15 +20,24 @@ public class GlobalExceptionHandler {
         List<InvalidField> invalidFields = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> new InvalidField(error.getField(), error.getDefaultMessage()))
                 .toList();
+        return build(HttpStatus.BAD_REQUEST, "Validation failed", request, invalidFields);
+    }
 
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<ApiError> handleNotFound(ProductNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, List.of());
+    }
+
+    private ResponseEntity<ApiError> build(HttpStatus status, String message, HttpServletRequest request,
+                                           List<InvalidField> invalidFields) {
         ApiError body = new ApiError(
                 Instant.now(),
-                HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                "Validation failed",
+                status.value(),
+                status.getReasonPhrase(),
+                message,
                 request.getRequestURI(),
                 invalidFields
         );
-        return ResponseEntity.badRequest().body(body);
+        return ResponseEntity.status(status).body(body);
     }
 }
