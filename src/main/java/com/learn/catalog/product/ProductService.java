@@ -2,6 +2,7 @@ package com.learn.catalog.product;
 
 import com.learn.catalog.category.Category;
 import com.learn.catalog.category.CategoryRepository;
+import com.learn.catalog.common.exception.ConflictException;
 import com.learn.catalog.common.exception.NotFoundException;
 import com.learn.catalog.common.web.PageResponse;
 import com.learn.catalog.product.dto.ProductRequest;
@@ -36,6 +37,9 @@ public class ProductService {
 
     @Transactional
     public ProductResponse create(ProductRequest request) {
+        if (productRepository.existsBySku(request.sku())) {
+            throw new ConflictException("Product with sku '%s' already exists".formatted(request.sku()));
+        }
         Category category = findCategoryOrThrow(request.categoryId());
         Product product = new Product(request.sku(), request.name(), request.price(), category);
         product.setDescription(request.description());
@@ -45,6 +49,9 @@ public class ProductService {
     @Transactional
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = findProductOrThrow(id);
+        if (productRepository.existsBySku(request.sku())) {
+            throw new ConflictException("Product with sku '%s' already exists".formatted(request.sku()));
+        }
         product.setSku(request.sku());
         product.setName(request.name());
         product.setDescription(request.description());
