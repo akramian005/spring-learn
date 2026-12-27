@@ -6,10 +6,12 @@ import com.learn.catalog.common.exception.ConflictException;
 import com.learn.catalog.common.exception.NotFoundException;
 import com.learn.catalog.product.ProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
@@ -30,17 +32,20 @@ public class CategoryService {
         return CategoryResponse.from(findCategoryOrThrow(id));
     }
 
+    @Transactional
     public CategoryResponse create(CategoryRequest request) {
         Category category = new Category(request.name());
         return CategoryResponse.from(categoryRepository.save(category));
     }
 
+    @Transactional
     public CategoryResponse update(Long id, CategoryRequest request) {
         Category category = findCategoryOrThrow(id);
         category.setName(request.name());
         return CategoryResponse.from(categoryRepository.save(category));
     }
 
+    @Transactional
     public void delete(Long id) {
         Category category = findCategoryOrThrow(id);
         if (productRepository.existsByCategoryId(id)) {

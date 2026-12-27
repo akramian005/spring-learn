@@ -6,10 +6,12 @@ import com.learn.catalog.common.exception.NotFoundException;
 import com.learn.catalog.product.dto.ProductRequest;
 import com.learn.catalog.product.dto.ProductResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class ProductService {
 
     private final ProductRepository productRepository;
@@ -30,6 +32,7 @@ public class ProductService {
         return ProductResponse.from(findProductOrThrow(id));
     }
 
+    @Transactional
     public ProductResponse create(ProductRequest request) {
         Category category = findCategoryOrThrow(request.categoryId());
         Product product = new Product(request.sku(), request.name(), request.price(), category);
@@ -37,6 +40,7 @@ public class ProductService {
         return ProductResponse.from(productRepository.save(product));
     }
 
+    @Transactional
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = findProductOrThrow(id);
         product.setSku(request.sku());
@@ -47,6 +51,7 @@ public class ProductService {
         return ProductResponse.from(productRepository.save(product));
     }
 
+    @Transactional
     public void delete(Long id) {
         Product product = findProductOrThrow(id);
         productRepository.delete(product);
