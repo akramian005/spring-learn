@@ -48,7 +48,7 @@ public class ProductService {
         product.setDescription(request.description());
         product.setPrice(request.price());
         product.setCategory(findCategoryOrThrow(request.categoryId()));
-        return ProductResponse.from(productRepository.save(product));
+        return ProductResponse.from(product);
     }
 
     @Transactional
