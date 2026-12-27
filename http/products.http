@@ -20,3 +20,24 @@ Content-Type: application/json
   "description": "6.1 дюйма, 128 ГБ",
   "price": 499.99
 }
+
+### Обновить товар
+PUT http://localhost:8080/products/1
+Content-Type: application/json
+
+{
+  "sku": "PHONE-001",
+  "name": "Смартфон Pro",
+  "description": "6.1 дюйма, 256 ГБ",
+  "price": 599.99
+}
+
+### Обновить несуществующий товар
+PUT http://localhost:8080/products/999
+Content-Type: application/json
+
+{
+  "sku": "GHOST-001",
+  "name": "Призрак",
+  "price": 1.00
+}
