@@ -16,7 +16,7 @@ Content-Type: application/json
   "quantity": 12
 }
 
-### Предложение с отрицательным остатком
+### Предложение с отрицательным остатком -> 400, invalidFields: quantity
 POST {{api}}/products/1/offers
 Content-Type: application/json
 
