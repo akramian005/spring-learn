@@ -1,8 +1,9 @@
 package com.learn.catalog.offer;
 
 import com.learn.catalog.common.web.PageResponse;
-import com.learn.catalog.offer.dto.OfferRequest;
+import com.learn.catalog.offer.dto.CreateOfferRequest;
 import com.learn.catalog.offer.dto.OfferResponse;
+import com.learn.catalog.offer.dto.UpdateOfferRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -44,7 +45,7 @@ public class OfferController {
 
     @PostMapping
     public ResponseEntity<OfferResponse> create(@PathVariable Long productId,
-                                                @Valid @RequestBody OfferRequest request) {
+                                                @Valid @RequestBody CreateOfferRequest request) {
         OfferResponse offer = offerService.create(productId, request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
                 .path("/{id}")
@@ -55,7 +56,7 @@ public class OfferController {
 
     @PutMapping("/{offerId}")
     public OfferResponse update(@PathVariable Long productId, @PathVariable Long offerId,
-                                @Valid @RequestBody OfferRequest request) {
+                                @Valid @RequestBody UpdateOfferRequest request) {
         return offerService.update(productId, offerId, request);
     }
 

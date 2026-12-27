@@ -1,9 +1,11 @@
 package com.learn.catalog.offer;
 
+import com.learn.catalog.common.exception.ConflictException;
 import com.learn.catalog.common.exception.NotFoundException;
 import com.learn.catalog.common.web.PageResponse;
-import com.learn.catalog.offer.dto.OfferRequest;
+import com.learn.catalog.offer.dto.CreateOfferRequest;
 import com.learn.catalog.offer.dto.OfferResponse;
+import com.learn.catalog.offer.dto.UpdateOfferRequest;
 import com.learn.catalog.product.Product;
 import com.learn.catalog.product.ProductRepository;
 import org.springframework.data.domain.Pageable;
@@ -35,7 +37,7 @@ public class OfferService {
     }
 
     @Transactional
-    public OfferResponse create(Long productId, OfferRequest request) {
+    public OfferResponse create(Long productId, CreateOfferRequest request) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Product", productId));
         Offer offer = new Offer(product, request.seller(), request.price(), request.quantity());
@@ -43,8 +45,12 @@ public class OfferService {
     }
 
     @Transactional
-    public OfferResponse update(Long productId, Long offerId, OfferRequest request) {
+    public OfferResponse update(Long productId, Long offerId, UpdateOfferRequest request) {
         Offer offer = findOfferOrThrow(productId, offerId);
+        if (!offer.getVersion().equals(request.version())) {
+            throw new ConflictException(
+                    "Offer with id %d has been changed by someone else, reload it and try again".formatted(offerId));
+        }
         offer.setSeller(request.seller());
         offer.setPrice(request.price());
         offer.setQuantity(request.quantity());

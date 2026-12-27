@@ -32,14 +32,15 @@ Content-Type: application/json
   "quantity": -5
 }
 
-### Обновить предложение: новая цена и остаток
+### Обновить предложение: version — та, что пришла в последнем GET
 PUT {{api}}/products/1/offers/2
 Content-Type: application/json
 
 {
   "seller": "ТехноМаркет",
   "price": 459.99,
-  "quantity": 10
+  "quantity": 10,
+  "version": 0
 }
 
 ### Удалить предложение
