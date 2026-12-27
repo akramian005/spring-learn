@@ -1,4 +1,4 @@
-# catalog: CRUD товаров и категорий, шаг за шагом
+# catalog: CRUD товаров, категорий и предложений, шаг за шагом
 
 Учебный проект на Spring Boot. Главное здесь не итоговый код, а **история коммитов**.
 Она показывает, как CRUD пишется постепенно: сначала «как получится», потом
@@ -127,6 +127,19 @@ git checkout main      # вернуться к концу
 **Глава 12. Оглавление**
 - 12.1 Этот README
 
+**Глава 13. Товарные предложения (offers) — вложенный ресурс и конкурентные изменения**
+- 13.1 Товарные предложения: миграция 007, сущность Offer, OfferRepository
+- 13.2 [ОШИБКА] Вложенный ресурс /products/{productId}/offers: список и создание
+- 13.3 fix: @PositiveOrZero на quantity — 400 с полем вместо 409 от базы
+- 13.4 [ОШИБКА] Одно предложение: GET/PUT/DELETE /products/{productId}/offers/{offerId}
+- 13.5 fix: предложение ищу по паре (offerId, productId) — чужое теперь 404
+- 13.6 fix: удаление товара вместе с его предложениями — ON DELETE CASCADE
+- 13.7 [ОШИБКА] @Version: добавил оптимистичную блокировку и решил, что этого хватит
+- 13.8 fix: клиент присылает version, сервер сравнивает — устаревший PUT получает 409
+- 13.9 fix: гонка двух PUT с одной version — 500 -> 409 (OptimisticLockingFailureException)
+- 13.10 fix: неизвестное поле сортировки в запросах через @Query давало 500 — белый список полей
+- 13.11 README: глава 13
+
 ## Запуск
 
 ```bash
@@ -134,10 +147,11 @@ docker compose up -d        # PostgreSQL 19 на localhost:5433 (postgres / post
 ./mvnw spring-boot:run      # приложение на localhost:8080, профиль dev включается по умолчанию
 ```
 
-Запросы для проверки лежат в `http/products.http` и `http/categories.http`.
+Запросы для проверки лежат в `http/products.http`, `http/categories.http` и `http/offers.http`.
 В IntelliJ IDEA их запускают кнопкой ▶ прямо из файла.
 
-Если категорий ещё нет, сначала создай категорию, потом товар в ней.
+Если категорий ещё нет, сначала создай категорию, потом товар в ней, потом
+предложения этого товара.
 
 ## Итоговая структура
 
@@ -148,30 +162,38 @@ src/main/java/com/learn/catalog
 │   ├── exception
 │   │   ├── ApiError.java               единый формат ответа об ошибке
 │   │   ├── InvalidField.java           одно неверное поле (для 400)
+│   │   ├── BadRequestException.java    -> 400
 │   │   ├── NotFoundException.java      -> 404
 │   │   ├── ConflictException.java      -> 409
-│   │   └── GlobalExceptionHandler.java @RestControllerAdvice
+│   │   └── GlobalExceptionHandler.java @RestControllerAdvice (+ 409 на гонки: unique, @Version)
 │   └── web
-│       └── PageResponse.java           формат ответа со страницей
+│       ├── PageResponse.java           формат ответа со страницей
+│       └── SortValidator.java          белый список полей сортировки
 ├── category
 │   ├── Category.java                   @Entity
 │   ├── CategoryRepository.java
 │   ├── CategoryService.java            @Transactional, бизнес-правила
 │   ├── CategoryController.java         /api/v1/categories
 │   └── dto/CategoryRequest.java, CategoryResponse.java
-└── product
-    ├── Product.java                    @Entity, @ManyToOne(LAZY) Category
-    ├── ProductRepository.java          @EntityGraph, @Query, existsBy...
-    ├── ProductService.java
-    ├── ProductController.java          /api/v1/products
-    └── dto/ProductRequest.java, ProductResponse.java
+├── product
+│   ├── Product.java                    @Entity, @ManyToOne(LAZY) Category
+│   ├── ProductRepository.java          @EntityGraph, @Query, existsBy...
+│   ├── ProductService.java
+│   ├── ProductController.java          /api/v1/products
+│   └── dto/ProductRequest.java, ProductResponse.java
+└── offer
+    ├── Offer.java                      @Entity, @ManyToOne(LAZY) Product, @Version
+    ├── OfferRepository.java            поиск только в пределах товара
+    ├── OfferService.java               проверка version клиента
+    ├── OfferController.java            /api/v1/products/{productId}/offers
+    └── dto/CreateOfferRequest.java, UpdateOfferRequest.java, OfferResponse.java
 
 src/main/resources
 ├── application.yml                     общие настройки (БД из переменных окружения)
 ├── application-dev.yml                 локальная БД + логи SQL
 └── db/changelog
     ├── db.changelog-master.yaml
-    └── changes/001…006-*.sql           миграции Liquibase
+    └── changes/001…009-*.sql           миграции Liquibase
 ```
 
 ## API
@@ -188,6 +210,18 @@ src/main/resources
 | POST | `/api/v1/categories` | 201 + `Location` | 400, 409 (имя занято) |
 | PUT | `/api/v1/categories/{id}` | 200 | 400, 404, 409 |
 | DELETE | `/api/v1/categories/{id}` | 204 | 404, 409 (в категории есть товары) |
+| GET | `/api/v1/products/{productId}/offers?sort=quantity,desc` | 200, страница (по умолчанию сначала дешёвые) | 400 (неизвестная сортировка), 404 (нет товара) |
+| GET | `/api/v1/products/{productId}/offers/{offerId}` | 200 | 404 (нет предложения у этого товара) |
+| POST | `/api/v1/products/{productId}/offers` | 201 + `Location` | 400, 404 |
+| PUT | `/api/v1/products/{productId}/offers/{offerId}` (в теле `version`) | 200 | 400, 404, 409 (version устарела) |
+| DELETE | `/api/v1/products/{productId}/offers/{offerId}` | 204 | 404 |
+
+Удаление товара удаляет и его предложения (`ON DELETE CASCADE`).
+
+Сортировать можно только по полям из белого списка, иначе 400 со списком
+допустимых полей:
+товары — `id, sku, name, price, createdAt, updatedAt`; категории — `id, name, createdAt, updatedAt`;
+предложения — `id, seller, price, quantity, createdAt, updatedAt`.
 
 Любая ошибка приходит в одном формате:
 
@@ -207,8 +241,10 @@ src/main/resources
 
 ## Что можно добавить дальше
 
-- Товарные предложения (offers) как третий домен поверх товаров: тот же путь
-  «миграция → сущность → сервис → контроллер», связь `@ManyToOne` на Product.
+- `@Version` и для товаров и категорий (сейчас защищены от одновременных
+  изменений только предложения).
+- Версия в HTTP-заголовках `ETag` / `If-Match` вместо поля `version` в теле —
+  стандартный для HTTP способ сделать то же, что в 13.8.
 - PATCH (частичное обновление) рядом с PUT.
 - Поиск по названию и комбинированные фильтры (Specification / Criteria API).
 - Общий `@MappedSuperclass` для `id`, `createdAt`, `updatedAt`.
