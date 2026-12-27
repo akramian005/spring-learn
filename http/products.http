@@ -1,0 +1,16 @@
+### Запросы для HTTP Client в IntelliJ IDEA (кнопка ▶ слева от запроса).
+### То же самое можно сделать через curl или Postman.
+
+### Все товары
+GET http://localhost:8080/products
+
+### Создать товар
+POST http://localhost:8080/products
+Content-Type: application/json
+
+{
+  "sku": "PHONE-001",
+  "name": "Смартфон",
+  "description": "6.1 дюйма, 128 ГБ",
+  "price": 499.99
+}
