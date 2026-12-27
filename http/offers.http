@@ -43,5 +43,16 @@ Content-Type: application/json
   "version": 0
 }
 
+### Тот же PUT второй раз (version уже выросла) -> 409
+PUT {{api}}/products/1/offers/2
+Content-Type: application/json
+
+{
+  "seller": "ТехноМаркет",
+  "price": 449.99,
+  "quantity": 10,
+  "version": 0
+}
+
 ### Удалить предложение
 DELETE {{api}}/products/1/offers/4
