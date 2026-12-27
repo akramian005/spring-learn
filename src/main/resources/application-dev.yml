@@ -1,0 +1,15 @@
+# Настройки для локальной разработки: база из compose.yaml и подробные логи SQL.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/catalog
+    username: postgres
+    password: postgres
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace

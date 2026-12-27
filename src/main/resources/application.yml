@@ -1,10 +1,13 @@
 spring:
   application:
     name: catalog
+  profiles:
+    # если профиль не указан явно (SPRING_PROFILES_ACTIVE), включится dev
+    default: dev
   datasource:
-    url: jdbc:postgresql://localhost:5433/catalog
-    username: postgres
-    password: postgres
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
