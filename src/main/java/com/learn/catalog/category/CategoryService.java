@@ -42,6 +42,7 @@ public class CategoryService {
     public CategoryResponse update(Long id, CategoryRequest request) {
         Category category = findCategoryOrThrow(id);
         category.setName(request.name());
+        categoryRepository.flush();
         return CategoryResponse.from(category);
     }
 
