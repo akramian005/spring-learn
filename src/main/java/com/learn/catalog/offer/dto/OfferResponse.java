@@ -12,7 +12,8 @@ public record OfferResponse(
         BigDecimal price,
         Integer quantity,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        Long version
 ) {
 
     public static OfferResponse from(Offer offer) {
@@ -23,7 +24,8 @@ public record OfferResponse(
                 offer.getPrice(),
                 offer.getQuantity(),
                 offer.getCreatedAt(),
-                offer.getUpdatedAt()
+                offer.getUpdatedAt(),
+                offer.getVersion()
         );
     }
 }
