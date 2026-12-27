@@ -1,5 +1,6 @@
 package com.learn.catalog.product;
 
+import com.learn.catalog.common.exception.NotFoundException;
 import com.learn.catalog.product.dto.ProductRequest;
 import com.learn.catalog.product.dto.ProductResponse;
 import org.springframework.stereotype.Service;
@@ -47,6 +48,6 @@ public class ProductService {
 
     private Product findProductOrThrow(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+                .orElseThrow(() -> new NotFoundException("Product", id));
     }
 }
