@@ -28,7 +28,8 @@ public class ProductService {
     }
 
     public ProductResponse create(ProductRequest request) {
-        Product product = new Product(null, request.sku(), request.name(), request.description(), request.price());
+        Product product = new Product(request.sku(), request.name(), request.price());
+        product.setDescription(request.description());
         return ProductResponse.from(productRepository.save(product));
     }
 

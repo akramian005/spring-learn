@@ -15,6 +15,7 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String sku;
     private String name;
     private String description;
@@ -25,11 +26,9 @@ public class Product {
     protected Product() {
     }
 
-    public Product(Long id, String sku, String name, String description, BigDecimal price) {
-        this.id = id;
+    public Product(String sku, String name, BigDecimal price) {
         this.sku = sku;
         this.name = name;
-        this.description = description;
         this.price = price;
     }
 
