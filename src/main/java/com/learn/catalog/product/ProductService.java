@@ -48,6 +48,8 @@ public class ProductService {
         product.setDescription(request.description());
         product.setPrice(request.price());
         product.setCategory(findCategoryOrThrow(request.categoryId()));
+        // UPDATE уходит в базу сейчас, а не при commit — и Hibernate успевает проставить updatedAt до маппинга
+        productRepository.flush();
         return ProductResponse.from(product);
     }
 
