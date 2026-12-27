@@ -1,9 +1,9 @@
 package com.learn.catalog.product;
 
+import com.learn.catalog.common.web.PageResponse;
 import com.learn.catalog.product.dto.ProductRequest;
 import com.learn.catalog.product.dto.ProductResponse;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +31,7 @@ public class ProductController {
     }
 
     @GetMapping
-    public Page<ProductResponse> getAll(Pageable pageable) {
+    public PageResponse<ProductResponse> getAll(Pageable pageable) {
         return productService.getAll(pageable);
     }
 
