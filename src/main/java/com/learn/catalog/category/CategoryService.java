@@ -4,11 +4,11 @@ import com.learn.catalog.category.dto.CategoryRequest;
 import com.learn.catalog.category.dto.CategoryResponse;
 import com.learn.catalog.common.exception.ConflictException;
 import com.learn.catalog.common.exception.NotFoundException;
+import com.learn.catalog.common.web.PageResponse;
 import com.learn.catalog.product.ProductRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -22,10 +22,9 @@ public class CategoryService {
         this.productRepository = productRepository;
     }
 
-    public List<CategoryResponse> getAll() {
-        return categoryRepository.findAll().stream()
-                .map(CategoryResponse::from)
-                .toList();
+    public PageResponse<CategoryResponse> getAll(Pageable pageable) {
+        return PageResponse.from(categoryRepository.findAll(pageable)
+                .map(CategoryResponse::from));
     }
 
     public CategoryResponse getById(Long id) {

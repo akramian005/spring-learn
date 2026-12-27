@@ -2,7 +2,10 @@ package com.learn.catalog.category;
 
 import com.learn.catalog.category.dto.CategoryRequest;
 import com.learn.catalog.category.dto.CategoryResponse;
+import com.learn.catalog.common.web.PageResponse;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/categories")
@@ -30,8 +32,8 @@ public class CategoryController {
     }
 
     @GetMapping
-    public List<CategoryResponse> getAll() {
-        return categoryService.getAll();
+    public PageResponse<CategoryResponse> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        return categoryService.getAll(pageable);
     }
 
     @GetMapping("/{id}")
