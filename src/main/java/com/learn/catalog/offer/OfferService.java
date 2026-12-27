@@ -30,11 +30,36 @@ public class OfferService {
                 .map(OfferResponse::from));
     }
 
+    public OfferResponse getById(Long productId, Long offerId) {
+        return OfferResponse.from(findOfferOrThrow(offerId));
+    }
+
     @Transactional
     public OfferResponse create(Long productId, OfferRequest request) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Product", productId));
         Offer offer = new Offer(product, request.seller(), request.price(), request.quantity());
         return OfferResponse.from(offerRepository.save(offer));
+    }
+
+    @Transactional
+    public OfferResponse update(Long productId, Long offerId, OfferRequest request) {
+        Offer offer = findOfferOrThrow(offerId);
+        offer.setSeller(request.seller());
+        offer.setPrice(request.price());
+        offer.setQuantity(request.quantity());
+        offerRepository.flush();
+        return OfferResponse.from(offer);
+    }
+
+    @Transactional
+    public void delete(Long productId, Long offerId) {
+        Offer offer = findOfferOrThrow(offerId);
+        offerRepository.delete(offer);
+    }
+
+    private Offer findOfferOrThrow(Long offerId) {
+        return offerRepository.findById(offerId)
+                .orElseThrow(() -> new NotFoundException("Offer", offerId));
     }
 }

@@ -6,6 +6,12 @@ GET {{api}}/products/1/offers
 ### Предложения несуществующего товара -> 404
 GET {{api}}/products/999/offers
 
+### Одно предложение товара
+GET {{api}}/products/1/offers/2
+
+### Предложение ДРУГОГО товара по адресу товара 1 -> должно быть 404
+GET {{api}}/products/1/offers/5
+
 ### Создать предложение
 POST {{api}}/products/1/offers
 Content-Type: application/json
@@ -25,3 +31,16 @@ Content-Type: application/json
   "price": 100.00,
   "quantity": -5
 }
+
+### Обновить предложение: новая цена и остаток
+PUT {{api}}/products/1/offers/2
+Content-Type: application/json
+
+{
+  "seller": "ТехноМаркет",
+  "price": 459.99,
+  "quantity": 10
+}
+
+### Удалить предложение
+DELETE {{api}}/products/1/offers/4
