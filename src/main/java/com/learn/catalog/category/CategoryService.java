@@ -33,6 +33,9 @@ public class CategoryService {
 
     @Transactional
     public CategoryResponse create(CategoryRequest request) {
+        if (categoryRepository.existsByName(request.name())) {
+            throw new ConflictException("Category with name '%s' already exists".formatted(request.name()));
+        }
         Category category = new Category(request.name());
         return CategoryResponse.from(categoryRepository.save(category));
     }
@@ -40,6 +43,9 @@ public class CategoryService {
     @Transactional
     public CategoryResponse update(Long id, CategoryRequest request) {
         Category category = findCategoryOrThrow(id);
+        if (categoryRepository.existsByNameAndIdNot(request.name(), id)) {
+            throw new ConflictException("Category with name '%s' already exists".formatted(request.name()));
+        }
         category.setName(request.name());
         categoryRepository.flush();
         return CategoryResponse.from(category);
