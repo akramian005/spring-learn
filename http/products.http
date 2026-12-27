@@ -18,7 +18,8 @@ Content-Type: application/json
   "sku": "PHONE-001",
   "name": "Смартфон",
   "description": "6.1 дюйма, 128 ГБ",
-  "price": 499.99
+  "price": 499.99,
+  "categoryId": 1
 }
 
 ### Невалидный товар -> 400 со списком invalidFields
@@ -31,6 +32,17 @@ Content-Type: application/json
   "price": -5
 }
 
+### Товар с несуществующей категорией -> 404
+POST http://localhost:8080/products
+Content-Type: application/json
+
+{
+  "sku": "PHONE-002",
+  "name": "Смартфон Mini",
+  "price": 399.00,
+  "categoryId": 999
+}
+
 ### Обновить товар
 PUT http://localhost:8080/products/1
 Content-Type: application/json
@@ -39,7 +51,8 @@ Content-Type: application/json
   "sku": "PHONE-001",
   "name": "Смартфон Pro",
   "description": "6.1 дюйма, 256 ГБ",
-  "price": 599.99
+  "price": 599.99,
+  "categoryId": 1
 }
 
 ### Обновить несуществующий товар
@@ -49,7 +62,8 @@ Content-Type: application/json
 {
   "sku": "GHOST-001",
   "name": "Призрак",
-  "price": 1.00
+  "price": 1.00,
+  "categoryId": 1
 }
 
 ### Удалить товар

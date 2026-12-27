@@ -33,10 +33,11 @@ public class Product {
     protected Product() {
     }
 
-    public Product(String sku, String name, BigDecimal price) {
+    public Product(String sku, String name, BigDecimal price, Category category) {
         this.sku = sku;
         this.name = name;
         this.price = price;
+        this.category = category;
     }
 
     public Long getId() {
