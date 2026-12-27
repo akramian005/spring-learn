@@ -1,14 +1,16 @@
+@api = http://localhost:8080/api/v1
+
 ### Категории постранично, по алфавиту
-GET http://localhost:8080/categories?sort=name&size=10
+GET {{api}}/categories?sort=name&size=10
 
 ### Категория по id
-GET http://localhost:8080/categories/1
+GET {{api}}/categories/1
 
 ### Несуществующая категория -> 404
-GET http://localhost:8080/categories/999
+GET {{api}}/categories/999
 
 ### Создать категорию
-POST http://localhost:8080/categories
+POST {{api}}/categories
 Content-Type: application/json
 
 {
@@ -16,7 +18,7 @@ Content-Type: application/json
 }
 
 ### Невалидная категория -> 400
-POST http://localhost:8080/categories
+POST {{api}}/categories
 Content-Type: application/json
 
 {
@@ -24,7 +26,7 @@ Content-Type: application/json
 }
 
 ### Категория с уже существующим названием -> 409
-POST http://localhost:8080/categories
+POST {{api}}/categories
 Content-Type: application/json
 
 {
@@ -32,7 +34,7 @@ Content-Type: application/json
 }
 
 ### Переименовать категорию
-PUT http://localhost:8080/categories/1
+PUT {{api}}/categories/1
 Content-Type: application/json
 
 {
@@ -40,7 +42,7 @@ Content-Type: application/json
 }
 
 ### Удалить категорию, в которой есть товары -> 409
-DELETE http://localhost:8080/categories/1
+DELETE {{api}}/categories/1
 
 ### Удалить пустую категорию -> 204
-DELETE http://localhost:8080/categories/5
+DELETE {{api}}/categories/5
