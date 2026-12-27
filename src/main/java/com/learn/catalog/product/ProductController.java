@@ -5,6 +5,7 @@ import com.learn.catalog.product.dto.ProductRequest;
 import com.learn.catalog.product.dto.ProductResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -31,7 +32,7 @@ public class ProductController {
     }
 
     @GetMapping
-    public PageResponse<ProductResponse> getAll(Pageable pageable) {
+    public PageResponse<ProductResponse> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return productService.getAll(pageable);
     }
 
