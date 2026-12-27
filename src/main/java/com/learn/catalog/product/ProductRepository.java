@@ -12,5 +12,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = "category")
     Page<Product> findAll(Pageable pageable);
 
+    @EntityGraph(attributePaths = "category")
+    Page<Product> findAllByCategoryId(Long categoryId, Pageable pageable);
+
     boolean existsByCategoryId(Long categoryId);
 }

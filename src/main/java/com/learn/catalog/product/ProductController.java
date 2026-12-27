@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -32,8 +33,9 @@ public class ProductController {
     }
 
     @GetMapping
-    public PageResponse<ProductResponse> getAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
-        return productService.getAll(pageable);
+    public PageResponse<ProductResponse> getAll(@RequestParam(required = false) Long categoryId,
+                                                @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        return productService.getAll(categoryId, pageable);
     }
 
     @GetMapping("/{id}")

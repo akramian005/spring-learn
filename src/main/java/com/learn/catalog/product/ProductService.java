@@ -6,6 +6,7 @@ import com.learn.catalog.common.exception.NotFoundException;
 import com.learn.catalog.common.web.PageResponse;
 import com.learn.catalog.product.dto.ProductRequest;
 import com.learn.catalog.product.dto.ProductResponse;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,9 +23,11 @@ public class ProductService {
         this.categoryRepository = categoryRepository;
     }
 
-    public PageResponse<ProductResponse> getAll(Pageable pageable) {
-        return PageResponse.from(productRepository.findAll(pageable)
-                .map(ProductResponse::from));
+    public PageResponse<ProductResponse> getAll(Long categoryId, Pageable pageable) {
+        Page<Product> products = categoryId == null
+                ? productRepository.findAll(pageable)
+                : productRepository.findAllByCategoryId(categoryId, pageable);
+        return PageResponse.from(products.map(ProductResponse::from));
     }
 
     public ProductResponse getById(Long id) {
