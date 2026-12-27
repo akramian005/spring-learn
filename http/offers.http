@@ -1,0 +1,27 @@
+@api = http://localhost:8080/api/v1
+
+### Предложения товара 1: сначала самые дешёвые
+GET {{api}}/products/1/offers
+
+### Предложения несуществующего товара -> 404
+GET {{api}}/products/999/offers
+
+### Создать предложение
+POST {{api}}/products/1/offers
+Content-Type: application/json
+
+{
+  "seller": "ТехноМаркет",
+  "price": 479.99,
+  "quantity": 12
+}
+
+### Предложение с отрицательным остатком
+POST {{api}}/products/1/offers
+Content-Type: application/json
+
+{
+  "seller": "Ошибка",
+  "price": 100.00,
+  "quantity": -5
+}
