@@ -3,6 +3,7 @@ package com.learn.catalog.product.dto;
 import com.learn.catalog.product.Product;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 public record ProductResponse(
         Long id,
@@ -11,7 +12,9 @@ public record ProductResponse(
         String description,
         BigDecimal price,
         Long categoryId,
-        String categoryName
+        String categoryName,
+        Instant createdAt,
+        Instant updatedAt
 ) {
 
     public static ProductResponse from(Product product) {
@@ -22,7 +25,9 @@ public record ProductResponse(
                 product.getDescription(),
                 product.getPrice(),
                 product.getCategory().getId(),
-                product.getCategory().getName()
+                product.getCategory().getName(),
+                product.getCreatedAt(),
+                product.getUpdatedAt()
         );
     }
 }
