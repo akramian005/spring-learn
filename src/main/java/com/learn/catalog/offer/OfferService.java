@@ -31,7 +31,7 @@ public class OfferService {
     }
 
     public OfferResponse getById(Long productId, Long offerId) {
-        return OfferResponse.from(findOfferOrThrow(offerId));
+        return OfferResponse.from(findOfferOrThrow(productId, offerId));
     }
 
     @Transactional
@@ -44,7 +44,7 @@ public class OfferService {
 
     @Transactional
     public OfferResponse update(Long productId, Long offerId, OfferRequest request) {
-        Offer offer = findOfferOrThrow(offerId);
+        Offer offer = findOfferOrThrow(productId, offerId);
         offer.setSeller(request.seller());
         offer.setPrice(request.price());
         offer.setQuantity(request.quantity());
@@ -54,12 +54,12 @@ public class OfferService {
 
     @Transactional
     public void delete(Long productId, Long offerId) {
-        Offer offer = findOfferOrThrow(offerId);
+        Offer offer = findOfferOrThrow(productId, offerId);
         offerRepository.delete(offer);
     }
 
-    private Offer findOfferOrThrow(Long offerId) {
-        return offerRepository.findById(offerId)
+    private Offer findOfferOrThrow(Long productId, Long offerId) {
+        return offerRepository.findByIdAndProductId(offerId, productId)
                 .orElseThrow(() -> new NotFoundException("Offer", offerId));
     }
 }
