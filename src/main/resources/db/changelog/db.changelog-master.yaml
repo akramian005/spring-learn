@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/changes/005-add-timestamps-to-categories.sql
   - include:
       file: db/changelog/changes/006-add-unique-constraints.sql
+  - include:
+      file: db/changelog/changes/007-create-offers.sql
