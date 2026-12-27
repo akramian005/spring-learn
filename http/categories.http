@@ -31,5 +31,8 @@ Content-Type: application/json
   "name": "Телефоны"
 }
 
-### Удалить категорию
+### Удалить категорию, в которой есть товары -> 409
 DELETE http://localhost:8080/categories/1
+
+### Удалить пустую категорию -> 204
+DELETE http://localhost:8080/categories/5

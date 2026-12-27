@@ -2,7 +2,9 @@ package com.learn.catalog.category;
 
 import com.learn.catalog.category.dto.CategoryRequest;
 import com.learn.catalog.category.dto.CategoryResponse;
+import com.learn.catalog.common.exception.ConflictException;
 import com.learn.catalog.common.exception.NotFoundException;
+import com.learn.catalog.product.ProductRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,9 +13,11 @@ import java.util.List;
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository) {
         this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
     }
 
     public List<CategoryResponse> getAll() {
@@ -39,6 +43,9 @@ public class CategoryService {
 
     public void delete(Long id) {
         Category category = findCategoryOrThrow(id);
+        if (productRepository.existsByCategoryId(id)) {
+            throw new ConflictException("Category with id %d has products and cannot be deleted".formatted(id));
+        }
         categoryRepository.delete(category);
     }
 
