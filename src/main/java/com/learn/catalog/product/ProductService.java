@@ -49,7 +49,7 @@ public class ProductService {
     @Transactional
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = findProductOrThrow(id);
-        if (productRepository.existsBySku(request.sku())) {
+        if (productRepository.existsBySkuAndIdNot(request.sku(), id)) {
             throw new ConflictException("Product with sku '%s' already exists".formatted(request.sku()));
         }
         product.setSku(request.sku());
