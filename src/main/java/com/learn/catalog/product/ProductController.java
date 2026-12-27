@@ -1,5 +1,6 @@
 package com.learn.catalog.product;
 
+import com.learn.catalog.product.dto.ProductRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,12 +33,12 @@ public class ProductController {
     }
 
     @PostMapping
-    public Product create(@RequestBody Product product) {
-        return productService.create(product);
+    public Product create(@RequestBody ProductRequest request) {
+        return productService.create(request);
     }
 
     @PutMapping("/{id}")
-    public Product update(@PathVariable Long id, @RequestBody Product request) {
+    public Product update(@PathVariable Long id, @RequestBody ProductRequest request) {
         return productService.update(id, request);
     }
 

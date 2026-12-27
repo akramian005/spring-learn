@@ -1,5 +1,6 @@
 package com.learn.catalog.product;
 
+import com.learn.catalog.product.dto.ProductRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,16 +24,17 @@ public class ProductService {
         return findProductOrThrow(id);
     }
 
-    public Product create(Product product) {
+    public Product create(ProductRequest request) {
+        Product product = new Product(null, request.sku(), request.name(), request.description(), request.price());
         return productRepository.save(product);
     }
 
-    public Product update(Long id, Product request) {
+    public Product update(Long id, ProductRequest request) {
         Product product = findProductOrThrow(id);
-        product.setSku(request.getSku());
-        product.setName(request.getName());
-        product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
+        product.setSku(request.sku());
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
         return productRepository.save(product);
     }
 
