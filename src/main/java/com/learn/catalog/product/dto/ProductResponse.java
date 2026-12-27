@@ -9,7 +9,9 @@ public record ProductResponse(
         String sku,
         String name,
         String description,
-        BigDecimal price
+        BigDecimal price,
+        Long categoryId,
+        String categoryName
 ) {
 
     public static ProductResponse from(Product product) {
@@ -18,7 +20,9 @@ public record ProductResponse(
                 product.getSku(),
                 product.getName(),
                 product.getDescription(),
-                product.getPrice()
+                product.getPrice(),
+                product.getCategory().getId(),
+                product.getCategory().getName()
         );
     }
 }

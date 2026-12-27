@@ -1,9 +1,12 @@
 package com.learn.catalog.product;
 
+import com.learn.catalog.category.Category;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
@@ -20,6 +23,10 @@ public class Product {
     private String name;
     private String description;
     private BigDecimal price;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
 
     // Нужен Hibernate: он создаёт пустой объект и потом заполняет поля из таблицы.
     // protected — чтобы в нашем коде никто не создавал «пустой» товар случайно.
@@ -66,5 +73,13 @@ public class Product {
 
     public void setPrice(BigDecimal price) {
         this.price = price;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }
