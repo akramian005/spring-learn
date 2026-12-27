@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-add-timestamps-to-products.sql
   - include:
       file: db/changelog/changes/005-add-timestamps-to-categories.sql
+  - include:
+      file: db/changelog/changes/006-add-unique-constraints.sql
