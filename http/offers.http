@@ -17,6 +17,7 @@ GET {{api}}/products/1/offers/5
 
 ### Создать предложение
 POST {{api}}/products/1/offers
+Authorization: Basic admin admin
 Content-Type: application/json
 
 {
@@ -27,6 +28,7 @@ Content-Type: application/json
 
 ### Предложение с отрицательным остатком -> 400, invalidFields: quantity
 POST {{api}}/products/1/offers
+Authorization: Basic admin admin
 Content-Type: application/json
 
 {
@@ -37,6 +39,7 @@ Content-Type: application/json
 
 ### Обновить предложение: version — та, что пришла в последнем GET
 PUT {{api}}/products/1/offers/2
+Authorization: Basic admin admin
 Content-Type: application/json
 
 {
@@ -48,6 +51,7 @@ Content-Type: application/json
 
 ### Тот же PUT второй раз (version уже выросла) -> 409
 PUT {{api}}/products/1/offers/2
+Authorization: Basic admin admin
 Content-Type: application/json
 
 {
@@ -59,3 +63,4 @@ Content-Type: application/json
 
 ### Удалить предложение
 DELETE {{api}}/products/1/offers/4
+Authorization: Basic admin admin

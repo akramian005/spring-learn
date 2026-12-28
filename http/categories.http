@@ -11,6 +11,7 @@ GET {{api}}/categories/999
 
 ### Создать категорию
 POST {{api}}/categories
+Authorization: Basic admin admin
 Content-Type: application/json
 
 {
@@ -19,6 +20,7 @@ Content-Type: application/json
 
 ### Невалидная категория -> 400
 POST {{api}}/categories
+Authorization: Basic admin admin
 Content-Type: application/json
 
 {
@@ -27,6 +29,7 @@ Content-Type: application/json
 
 ### Категория с уже существующим названием -> 409
 POST {{api}}/categories
+Authorization: Basic admin admin
 Content-Type: application/json
 
 {
@@ -35,6 +38,7 @@ Content-Type: application/json
 
 ### Переименовать категорию
 PUT {{api}}/categories/1
+Authorization: Basic admin admin
 Content-Type: application/json
 
 {
@@ -43,6 +47,25 @@ Content-Type: application/json
 
 ### Удалить категорию, в которой есть товары -> 409
 DELETE {{api}}/categories/1
+Authorization: Basic admin admin
 
 ### Удалить пустую категорию -> 204
 DELETE {{api}}/categories/5
+Authorization: Basic admin admin
+
+### Без пароля -> 401
+POST {{api}}/categories
+Content-Type: application/json
+
+{
+  "name": "Без пароля"
+}
+
+### Пользователь с ролью USER -> 403
+POST {{api}}/categories
+Authorization: Basic user user
+Content-Type: application/json
+
+{
+  "name": "Без прав"
+}

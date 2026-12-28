@@ -25,7 +25,8 @@ public class DatabaseUserDetailsService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
                 .password(user.getPassword())
-                .authorities(user.getRole().name())
+                // roles("ADMIN") сам добавит префикс -> право "ROLE_ADMIN", его и проверяет hasRole("ADMIN")
+                .roles(user.getRole().name())
                 .build();
     }
 }
