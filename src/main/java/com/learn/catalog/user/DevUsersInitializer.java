@@ -3,6 +3,7 @@ package com.learn.catalog.user;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class DevUsersInitializer implements ApplicationRunner {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DevUsersInitializer(UserRepository userRepository) {
+    public DevUsersInitializer(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -27,7 +30,7 @@ public class DevUsersInitializer implements ApplicationRunner {
 
     private void createIfMissing(String username, String password, Role role) {
         if (!userRepository.existsByUsername(username)) {
-            userRepository.save(new User(username, password, role));
+            userRepository.save(new User(username, passwordEncoder.encode(password), role));
         }
     }
 }
