@@ -21,8 +21,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // читать каталог может кто угодно
                         .requestMatchers(HttpMethod.GET, "/api/v1/**").permitAll()
-                        // всё остальное (POST, PUT, DELETE) — только после входа
-                        .anyRequest().authenticated()
+                        // менять каталог (POST, PUT, DELETE) — только администратор
+                        .anyRequest().hasRole("ADMIN")
                 )
                 .httpBasic(withDefaults())
                 // REST API без cookie: логин и пароль приходят в каждом запросе заголовком,
