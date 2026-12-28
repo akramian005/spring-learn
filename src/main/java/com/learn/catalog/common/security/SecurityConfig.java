@@ -10,8 +10,6 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-import static org.springframework.security.config.Customizer.withDefaults;
-
 @Configuration
 public class SecurityConfig {
 
@@ -21,12 +19,16 @@ public class SecurityConfig {
                                                    RestAccessDeniedHandler accessDeniedHandler) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
+                        // страница ошибок Spring Boot: если её закрыть, любая ошибка в фильтрах
+                        // (даже 500) превращается в 401 — так было в 14.1 и 14.4
+                        .requestMatchers("/error").permitAll()
                         // читать каталог может кто угодно
                         .requestMatchers(HttpMethod.GET, "/api/v1/**").permitAll()
                         // менять каталог (POST, PUT, DELETE) — только администратор
                         .anyRequest().hasRole("ADMIN")
                 )
-                .httpBasic(withDefaults())
+                // тот же entry point и для неверного пароля — у httpBasic он свой
+                .httpBasic(basic -> basic.authenticationEntryPoint(authenticationEntryPoint))
                 // 401 и 403 — в формате ApiError, как все остальные ошибки API
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
