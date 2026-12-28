@@ -16,7 +16,9 @@ import static org.springframework.security.config.Customizer.withDefaults;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   RestAuthenticationEntryPoint authenticationEntryPoint,
+                                                   RestAccessDeniedHandler accessDeniedHandler) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
                         // читать каталог может кто угодно
@@ -25,6 +27,10 @@ public class SecurityConfig {
                         .anyRequest().hasRole("ADMIN")
                 )
                 .httpBasic(withDefaults())
+                // 401 и 403 — в формате ApiError, как все остальные ошибки API
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
                 // REST API без cookie: логин и пароль приходят в каждом запросе заголовком,
                 // браузер сам их не подставляет -> защита от CSRF не нужна (подробно в 14.3)
                 .csrf(AbstractHttpConfigurer::disable)
