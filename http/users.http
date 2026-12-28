@@ -1,0 +1,16 @@
+@api = http://localhost:8080/api/v1
+
+### Кто я: администратор (пользователи для dev создаёт DevUsersInitializer)
+GET {{api}}/users/me
+Authorization: Basic admin admin
+
+### Кто я: обычный пользователь
+GET {{api}}/users/me
+Authorization: Basic user user
+
+### Без пароля -> 401
+GET {{api}}/users/me
+
+### Неверный пароль -> 401
+GET {{api}}/users/me
+Authorization: Basic admin wrong

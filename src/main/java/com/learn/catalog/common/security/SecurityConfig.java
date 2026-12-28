@@ -22,8 +22,11 @@ public class SecurityConfig {
                         // страница ошибок Spring Boot: если её закрыть, любая ошибка в фильтрах
                         // (даже 500) превращается в 401 — так было в 14.1 и 14.4
                         .requestMatchers("/error").permitAll()
-                        // читать каталог может кто угодно
-                        .requestMatchers(HttpMethod.GET, "/api/v1/**").permitAll()
+                        // читать каталог может кто угодно — открываю явно только каталог,
+                        // а не весь /api/v1/**: новые эндпоинты должны быть закрыты по умолчанию
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categories/**", "/api/v1/products/**").permitAll()
+                        // «кто я» — любому, кто вошёл, с любой ролью
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/me").authenticated()
                         // менять каталог (POST, PUT, DELETE) — только администратор
                         .anyRequest().hasRole("ADMIN")
                 )
