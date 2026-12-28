@@ -5,9 +5,10 @@
 ошибка, разбор, исправление и переписывание. Каждый коммит — маленький шаг.
 В его описании сказано, что сделано, почему так, что сломалось и чему это научило.
 
-Стек: Java 21, Spring Boot 3.5.16 (Web, Data JPA, Validation), PostgreSQL в Docker,
-Liquibase (миграции на SQL). Без Lombok, Swagger, авторизации и тестов, чтобы
-ничего не отвлекало от самого CRUD.
+Стек: Java 21, Spring Boot 3.5.16 (Web, Data JPA, Validation, Security), PostgreSQL
+в Docker, Liquibase (миграции на SQL). Без Lombok, Swagger и тестов, чтобы ничего не
+отвлекало от самого CRUD. Вход и права (Spring Security) добавлены в главе 14,
+когда сам CRUD уже был готов.
 
 ## Как читать историю
 
@@ -140,6 +141,20 @@ git checkout main      # вернуться к концу
 - 13.10 fix: неизвестное поле сортировки в запросах через @Query давало 500 — белый список полей
 - 13.11 README: глава 13
 
+**Глава 14. Spring Security: вход, пароли, роли**
+- 14.1 [ОШИБКА] Подключил spring-boot-starter-security — закрылось всё, даже чтение каталога
+- 14.2 fix 14.1: свой SecurityFilterChain — GET открыт всем — [ОШИБКА] изменения с паролем всё ещё 401
+- 14.3 fix: выключаю CSRF и серверные сессии — REST API без cookie
+- 14.4 [ОШИБКА] Пользователи в базе: таблица users, UserDetailsService — пароли храню как есть
+- 14.5 fix: пароли только в виде хеша — PasswordEncoder с BCrypt
+- 14.6 [ОШИБКА] Роли: менять каталог может только ADMIN — но и admin получает 403
+- 14.7 fix: роль выдаю через roles() — право ROLE_ADMIN, admin снова проходит
+- 14.8 [ОШИБКА] 401 и 403 в формате ApiError — но при неверном пароле path: "/error"
+- 14.9 fix: свой entry point и для неверного пароля, /error открыт — ошибки больше не маскируются
+- 14.10 [ОШИБКА] GET /api/v1/users/me — «кто я»; без пароля отвечает 500
+- 14.11 fix: открываю на чтение только каталог, а не весь /api/v1/** — /users/me без пароля даёт 401
+- 14.12 README: глава 14
+
 ## Запуск
 
 ```bash
@@ -147,8 +162,15 @@ docker compose up -d        # PostgreSQL 19 на localhost:5433 (postgres / post
 ./mvnw spring-boot:run      # приложение на localhost:8080, профиль dev включается по умолчанию
 ```
 
-Запросы для проверки лежат в `http/products.http`, `http/categories.http` и `http/offers.http`.
+Запросы для проверки лежат в `http/*.http` (товары, категории, предложения, пользователи).
 В IntelliJ IDEA их запускают кнопкой ▶ прямо из файла.
+
+В профиле dev при старте создаются два пользователя (класс `DevUsersInitializer`):
+`admin` / `admin` (роль ADMIN) и `user` / `user` (роль USER). Вход — HTTP Basic:
+
+```bash
+curl -u admin:admin http://localhost:8080/api/v1/users/me
+```
 
 Если категорий ещё нет, сначала создай категорию, потом товар в ней, потом
 предложения этого товара.
@@ -166,6 +188,11 @@ src/main/java/com/learn/catalog
 │   │   ├── NotFoundException.java      -> 404
 │   │   ├── ConflictException.java      -> 409
 │   │   └── GlobalExceptionHandler.java @RestControllerAdvice (+ 409 на гонки: unique, @Version)
+│   ├── security
+│   │   ├── SecurityConfig.java         правила доступа, HTTP Basic, BCrypt, без сессий и CSRF
+│   │   ├── RestAuthenticationEntryPoint.java  -> 401 в формате ApiError
+│   │   ├── RestAccessDeniedHandler.java       -> 403 в формате ApiError
+│   │   └── ApiErrorWriter.java         пишет ApiError из фильтров (UTF-8)
 │   └── web
 │       ├── PageResponse.java           формат ответа со страницей
 │       └── SortValidator.java          белый список полей сортировки
@@ -181,22 +208,41 @@ src/main/java/com/learn/catalog
 │   ├── ProductService.java
 │   ├── ProductController.java          /api/v1/products
 │   └── dto/ProductRequest.java, ProductResponse.java
-└── offer
-    ├── Offer.java                      @Entity, @ManyToOne(LAZY) Product, @Version
-    ├── OfferRepository.java            поиск только в пределах товара
-    ├── OfferService.java               проверка version клиента
-    ├── OfferController.java            /api/v1/products/{productId}/offers
-    └── dto/CreateOfferRequest.java, UpdateOfferRequest.java, OfferResponse.java
+├── offer
+│   ├── Offer.java                      @Entity, @ManyToOne(LAZY) Product, @Version
+│   ├── OfferRepository.java            поиск только в пределах товара
+│   ├── OfferService.java               проверка version клиента
+│   ├── OfferController.java            /api/v1/products/{productId}/offers
+│   └── dto/CreateOfferRequest.java, UpdateOfferRequest.java, OfferResponse.java
+└── user
+    ├── User.java, Role.java            @Entity (таблица users), роль — enum ADMIN / USER
+    ├── UserRepository.java
+    ├── DatabaseUserDetailsService.java откуда Spring Security берёт пользователей
+    ├── DevUsersInitializer.java        @Profile("dev"): тестовые admin и user
+    ├── UserService.java
+    ├── UserController.java             /api/v1/users/me
+    └── dto/UserResponse.java           без пароля
 
 src/main/resources
 ├── application.yml                     общие настройки (БД из переменных окружения)
 ├── application-dev.yml                 локальная БД + логи SQL
 └── db/changelog
     ├── db.changelog-master.yaml
-    └── changes/001…009-*.sql           миграции Liquibase
+    └── changes/001…010-*.sql           миграции Liquibase
 ```
 
 ## API
+
+Кто что может:
+
+| Запросы | Доступ |
+|---|---|
+| GET каталога: `/api/v1/categories/**`, `/api/v1/products/**` (включая предложения) | все, без пароля |
+| GET `/api/v1/users/me` | любой вошедший |
+| всё остальное (POST, PUT, DELETE) | только роль ADMIN |
+
+Нет пароля или он неверный — 401, нет прав — 403; оба ответа в том же формате
+`ApiError`, что и остальные ошибки.
 
 | Метод | URL | Успех | Ошибки |
 |---|---|---|---|
@@ -241,11 +287,10 @@ src/main/resources
 
 ## Что можно добавить дальше
 
-- `@Version` и для товаров и категорий (сейчас защищены от одновременных
-  изменений только предложения).
-- Версия в HTTP-заголовках `ETag` / `If-Match` вместо поля `version` в теле —
-  стандартный для HTTP способ сделать то же, что в 13.8.
+- Общий `@MappedSuperclass` для `id`, `createdAt`, `updatedAt` — сущностей уже четыре.
+- `@Version` и для товаров и категорий, а версию передавать в HTTP-заголовках
+  `ETag` / `If-Match` вместо поля `version` в теле (как в 13.8).
 - PATCH (частичное обновление) рядом с PUT.
 - Поиск по названию и комбинированные фильтры (Specification / Criteria API).
-- Общий `@MappedSuperclass` для `id`, `createdAt`, `updatedAt`.
+- JWT вместо HTTP Basic, чтобы не отправлять пароль в каждом запросе.
 - Тесты: в этом проекте их нет намеренно, чтобы история была только про CRUD.
