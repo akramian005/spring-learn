@@ -8,4 +8,9 @@ public record CategoryRequest(
         @Size(max = 100)
         String name
 ) {
+
+    // Компактный конструктор record: выполняется при разборе JSON, ещё до @Valid
+    public CategoryRequest {
+        name = name.strip();
+    }
 }

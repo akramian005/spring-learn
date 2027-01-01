@@ -23,4 +23,8 @@ public record CreateOfferRequest(
         @PositiveOrZero
         Integer quantity
 ) {
+
+    public CreateOfferRequest {
+        seller = seller.strip();
+    }
 }

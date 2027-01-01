@@ -27,4 +27,8 @@ public record UpdateOfferRequest(
         @NotNull
         Long version
 ) {
+
+    public UpdateOfferRequest {
+        seller = seller.strip();
+    }
 }

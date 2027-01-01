@@ -28,4 +28,10 @@ public record ProductRequest(
         @NotNull
         Long categoryId
 ) {
+
+    public ProductRequest {
+        sku = sku.strip();
+        name = name.strip();
+        description = description.strip();
+    }
 }
