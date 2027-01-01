@@ -25,6 +25,6 @@ public record CreateOfferRequest(
 ) {
 
     public CreateOfferRequest {
-        seller = seller.strip();
+        seller = seller == null ? null : seller.strip();
     }
 }

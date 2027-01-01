@@ -30,8 +30,9 @@ public record ProductRequest(
 ) {
 
     public ProductRequest {
-        sku = sku.strip();
-        name = name.strip();
-        description = description.strip();
+        sku = sku == null ? null : sku.strip();
+        name = name == null ? null : name.strip();
+        // описание необязательное: пустое или из одних пробелов — то же, что «нет описания»
+        description = description == null || description.isBlank() ? null : description.strip();
     }
 }

@@ -9,8 +9,9 @@ public record CategoryRequest(
         String name
 ) {
 
-    // Компактный конструктор record: выполняется при разборе JSON, ещё до @Valid
+    // Компактный конструктор record: выполняется при разборе JSON, ещё до @Valid.
+    // null не трогаем — его отклонит @NotBlank с понятным сообщением.
     public CategoryRequest {
-        name = name.strip();
+        name = name == null ? null : name.strip();
     }
 }

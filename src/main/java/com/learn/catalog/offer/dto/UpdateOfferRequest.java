@@ -29,6 +29,6 @@ public record UpdateOfferRequest(
 ) {
 
     public UpdateOfferRequest {
-        seller = seller.strip();
+        seller = seller == null ? null : seller.strip();
     }
 }
