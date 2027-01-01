@@ -1,6 +1,14 @@
 --liquibase formatted sql
 
 --changeset learner:011-strip-text-columns
+-- Сначала проверяю, что после обрезки не появится дублей. Если появятся, миграция
+-- останавливается (HALT) с «SQL Precondition failed. Expected '0' got '1'»:
+-- какую из двух записей оставить, решает человек, а не SQL.
+-- Найти дубли:  SELECT btrim(name), array_agg(id) FROM categories GROUP BY btrim(name) HAVING count(*) > 1;
+--               SELECT btrim(sku),  array_agg(id) FROM products   GROUP BY btrim(sku)  HAVING count(*) > 1;
+--preconditions onFail:HALT onError:HALT
+--precondition-sql-check expectedResult:0 SELECT count(*) FROM (SELECT btrim(name) FROM categories GROUP BY btrim(name) HAVING count(*) > 1) AS duplicates
+--precondition-sql-check expectedResult:0 SELECT count(*) FROM (SELECT btrim(sku) FROM products GROUP BY btrim(sku) HAVING count(*) > 1) AS duplicates
 -- 1. Чищу то, что успело попасть в базу до 15.2
 UPDATE categories SET name = btrim(name) WHERE name <> btrim(name);
 UPDATE products SET sku = btrim(sku) WHERE sku <> btrim(sku);
