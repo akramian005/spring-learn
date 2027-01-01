@@ -1,31 +1,21 @@
 package com.learn.catalog.offer;
 
+import com.learn.catalog.common.persistence.BaseEntity;
 import com.learn.catalog.product.Product;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 
 @Entity
 @Table(name = "offers")
-public class Offer {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Offer extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id")
@@ -35,14 +25,6 @@ public class Offer {
     private String seller;
     private BigDecimal price;
     private Integer quantity;
-
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
-    private Instant createdAt;
-
-    @UpdateTimestamp
-    @Column(nullable = false)
-    private Instant updatedAt;
 
     @Version
     private Long version;
@@ -55,10 +37,6 @@ public class Offer {
         this.seller = seller;
         this.price = price;
         this.quantity = quantity;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public Product getProduct() {
@@ -87,14 +65,6 @@ public class Offer {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
     }
 
     public Long getVersion() {

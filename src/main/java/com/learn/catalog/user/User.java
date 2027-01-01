@@ -1,26 +1,15 @@
 package com.learn.catalog.user;
 
-import jakarta.persistence.Column;
+import com.learn.catalog.common.persistence.BaseEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
-import java.time.Instant;
 
 // Таблица называется users, а не user: USER — зарезервированное слово в PostgreSQL
 @Entity
 @Table(name = "users")
-public class User {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class User extends BaseEntity {
 
     private String username;
     private String password;
@@ -30,14 +19,6 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
-    private Instant createdAt;
-
-    @UpdateTimestamp
-    @Column(nullable = false)
-    private Instant updatedAt;
-
     protected User() {
     }
 
@@ -45,10 +26,6 @@ public class User {
         this.username = username;
         this.password = password;
         this.role = role;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public String getUsername() {
@@ -61,13 +38,5 @@ public class User {
 
     public Role getRole() {
         return role;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
     }
 }
