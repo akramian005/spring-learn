@@ -162,6 +162,11 @@ git checkout main      # вернуться к концу
 - 15.4 fix: миграция 011 сначала проверяет дубли (preconditions) — их разбирает человек
 - 15.5 README: глава 15
 
+**Глава 16. Общий BaseEntity**
+- 16.1 [ОШИБКА] Общий BaseEntity для id и дат — забыл @MappedSuperclass, приложение не стартует
+- 16.2 fix: @MappedSuperclass на BaseEntity — поля родителя снова колонки каждой таблицы
+- 16.3 README: глава 16
+
 ## Запуск
 
 ```bash
@@ -195,6 +200,8 @@ src/main/java/com/learn/catalog
 │   │   ├── NotFoundException.java      -> 404
 │   │   ├── ConflictException.java      -> 409
 │   │   └── GlobalExceptionHandler.java @RestControllerAdvice (+ 409 на гонки: unique, @Version)
+│   ├── persistence
+│   │   └── BaseEntity.java             @MappedSuperclass: id, createdAt, updatedAt для всех сущностей
 │   ├── security
 │   │   ├── SecurityConfig.java         правила доступа, HTTP Basic, BCrypt, без сессий и CSRF
 │   │   ├── RestAuthenticationEntryPoint.java  -> 401 в формате ApiError
@@ -299,7 +306,6 @@ src/main/resources
 
 ## Что можно добавить дальше
 
-- Общий `@MappedSuperclass` для `id`, `createdAt`, `updatedAt` — сущностей уже четыре.
 - `@Version` и для товаров и категорий, а версию передавать в HTTP-заголовках
   `ETag` / `If-Match` вместо поля `version` в теле (как в 13.8).
 - PATCH (частичное обновление) рядом с PUT.
